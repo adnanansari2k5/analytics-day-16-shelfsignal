@@ -1,0 +1,22 @@
+<!doctype html><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1"><title>ShelfSignal | Adnan Alam</title>
+<style>
+body{margin:5vh auto;max-width:860px;padding:4%;background:#fbf3de;font:17px/1.5 system-ui;color:#26233b}h1{font-size:clamp(36px,6vw,70px);line-height:1.02;letter-spacing:-.05em}section{background:#282640;color:white;padding:5%;border-radius:20px}button{cursor:pointer;background:#ece1cb;border:0;padding:14px;margin:3px;border-radius:9px;font-weight:bold}button.active{background:#fca784}b{color:#feae8b}article{margin-top:22px}span{display:block;background:#a8e4c3;height:18px;border-radius:4px;margin:6px 0;transition:width .4s}small{letter-spacing:1px}strong{float:right}summary{cursor:pointer}
+</style>
+<small>DAY 16 / SHELFSIGNAL / ADNAN ALAM</small>
+<h1>Which size would you restock?</h1>
+<p>One shirt, three sizes and 28 days. Choose a winner before changing the metric.</p>
+<section><button id=total>Units sold</button><button id=rate>Sales per fully stocked day</button><div id=rank aria-live=polite></div><p id=note></p></section>
+<p>Each mark below represents one day. Dark marks mean zero opening stock.</p><div id=grid></div>
+<details><summary>Why exclude some days?</summary>With no replenishment, opening stock above units sold means the item stayed available. Days with no opening stock or zero closing stock are excluded from the rate. Availability may correlate with demand, so this cannot identify lost sales. The figures are an embedded snapshot of the SQLite results.</details>
+<p>AI-assisted synthetic retail study · No store records</p>
+<script>
+const data=[['M',112,28],['L',84,14],['S',63,21]],$=id=>document.getElementById(id);
+function show(rate){
+ const list=data.map(([s,u,d])=>[s,rate?u/d:u,d]).sort((a,b)=>b[1]-a[1]);
+ $('rank').innerHTML=list.map(([s,n,d])=>'<article>Size '+s+'<strong>'+n+(rate?' / day':' units')+'</strong><span style="width:'+100*n/list[0][1]+'%"></span>'+d+' fully stocked days</article>').join('');
+ $('note').textContent=rate?'L sold faster when available. Try a matched restocking test before placing a larger order.':'M leads on volume. Did every size have the same chance to sell?';
+ $('total').className=rate?'':'active';$('rate').className=rate?'active':''
+}
+$('grid').innerHTML=data.map(([s,u,d])=>'<div style="display:flex;gap:3px;margin:7px 0">'+s+Array.from({length:28},(_,i)=>'<div style="flex:1;background:'+((i*9)%28<d?'#4f9f82':'#282640')+'"></div>').join('')+'</div>').join('');
+$('total').onclick=()=>show(false);$('rate').onclick=()=>show(true);show(false)
+</script>
